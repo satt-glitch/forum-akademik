@@ -1,0 +1,110 @@
+<%- include('../partials/header', { title: 'Register', user: user }) %>
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h4 class="card-title mb-0">
+                    <i class="bi bi-person-plus"></i> Daftar Akun Baru
+                </h4>
+            </div>
+            <div class="card-body p-4">
+                <% if (errors.length > 0) { %>
+                    <div class="alert alert-danger">
+                        <ul class="mb-0">
+                            <% errors.forEach(error => { %>
+                                <li><%= error.msg %></li>
+                            <% }) %>
+                        </ul>
+                    </div>
+                <% } %>
+
+                <form method="POST" novalidate>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="username" class="form-label">Username</label>
+                                <input type="text" 
+                                       class="form-control <%= errors.find(e => e.path === 'username') ? 'is-invalid' : '' %>" 
+                                       id="username" 
+                                       name="username" 
+                                       value="<%= oldInput.username || '' %>" 
+                                       required>
+                                <div class="invalid-feedback">
+                                    <%= errors.find(e => e.path === 'username') ? errors.find(e => e.path === 'username').msg : '' %>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="nama_lengkap" class="form-label">Nama Lengkap</label>
+                                <input type="text" 
+                                       class="form-control <%= errors.find(e => e.path === 'nama_lengkap') ? 'is-invalid' : '' %>" 
+                                       id="nama_lengkap" 
+                                       name="nama_lengkap" 
+                                       value="<%= oldInput.nama_lengkap || '' %>" 
+                                       required>
+                                <div class="invalid-feedback">
+                                    <%= errors.find(e => e.path === 'nama_lengkap') ? errors.find(e => e.path === 'nama_lengkap').msg : '' %>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" 
+                               class="form-control <%= errors.find(e => e.path === 'email') ? 'is-invalid' : '' %>" 
+                               id="email" 
+                               name="email" 
+                               value="<%= oldInput.email || '' %>" 
+                               required>
+                        <div class="invalid-feedback">
+                            <%= errors.find(e => e.path === 'email') ? errors.find(e => e.path === 'email').msg : '' %>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" 
+                               class="form-control <%= errors.find(e => e.path === 'password') ? 'is-invalid' : '' %>" 
+                               id="password" 
+                               name="password" 
+                               required>
+                        <div class="invalid-feedback">
+                            <%= errors.find(e => e.path === 'password') ? errors.find(e => e.path === 'password').msg : '' %>
+                        </div>
+                        <div class="form-text">Minimal 6 karakter</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="role" class="form-label">Jenis Akun</label>
+                        <select class="form-select" id="role" name="role">
+                            <option value="student" <%= (oldInput.role || 'student') === 'student' ? 'selected' : '' %>>
+                                Mahasiswa
+                            </option>
+                            <option value="lecturer" <%= (oldInput.role || 'student') === 'lecturer' ? 'selected' : '' %>>
+                                Dosen
+                            </option>
+                        </select>
+                        <div class="form-text">Pilih peran Anda dalam forum</div>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="bi bi-person-plus"></i> Daftar
+                        </button>
+                    </div>
+                </form>
+
+                <div class="text-center mt-3">
+                    <p class="mb-0">Sudah punya akun? 
+                        <a href="/login" class="text-decoration-none">Login di sini</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

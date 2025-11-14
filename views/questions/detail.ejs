@@ -1,0 +1,348 @@
+<%- include('../partials/header', { title: question.title, user: user }) %>
+
+<div class="row">
+    <!-- Main Content -->
+    <div class="col-lg-8">
+        <!-- Question -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <h1 class="h3 mb-0"><%= question.title %></h1>
+                    <% if (user && user.user_id === question.user_id) { %>
+                        <span class="badge bg-info">Pertanyaan Anda</span>
+                    <% } %>
+                </div>
+
+                <!-- Question Meta -->
+                <div class="d-flex flex-wrap gap-3 mb-3 text-muted small">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-person me-1"></i>
+                        <span><%= question.nama_lengkap %></span>
+                        <% if (question.role === 'lecturer') { %>
+                            <span class="badge bg-warning ms-1">Dosen</span>
+                        <% } else { %>
+                            <span class="badge bg-secondary ms-1">Mahasiswa</span>
+                        <% } %>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-clock me-1"></i>
+                        <span><%= new Date(question.created_at).toLocaleDateString('id-ID', { 
+                            weekday: 'long', 
+                            year: 'numeric', 
+                            month: 'long', 
+                            day: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                        }) %></span>
+                    </div>
+                </div>
+
+                <!-- Question Tags -->
+                <% if (question.tags && question.tags.length > 0) { %>
+                    <div class="mb-4">
+                        <% question.tags.forEach(tag => { %>
+                            <a href="/questions/tag/<%= tag %>" class="badge bg-primary text-decoration-none me-1">
+                                <i class="bi bi-tag"></i> <%= tag %>
+                            </a>
+                        <% }) %>
+                    </div>
+                <% } %>
+
+                <!-- Question Body -->
+<div class="question-content mb-4">
+    <%= question.body.replace(/\n/g, '<br>') %>
+</div>
+
+                <!-- Question Actions -->
+                <% if (user && user.user_id === question.user_id) { %>
+                    <div class="border-top pt-3">
+                        <small class="text-muted">
+                            <i class="bi bi-info-circle"></i> 
+                            Anda dapat menerima salah satu jawaban sebagai jawaban terbaik
+                        </small>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+
+        <!-- Answers Section -->
+        <div class="card mb-4">
+            <div class="card-header bg-light">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-chat-text"></i> 
+                    Jawaban 
+                    <span class="badge bg-primary"><%= answers.length %></span>
+                </h5>
+            </div>
+            <div class="card-body">
+                <% if (answers.length === 0) { %>
+                    <div class="text-center py-4 text-muted">
+                        <i class="bi bi-chat-square-text display-4"></i>
+                        <p class="mt-3 mb-0">Belum ada jawaban untuk pertanyaan ini</p>
+                        <% if (user && user.role === 'lecturer') { %>
+                            <small>Jadilah yang pertama menjawab!</small>
+                        <% } else if (!user) { %>
+                            <small><a href="/login" class="text-decoration-none">Login</a> untuk melihat jawaban dosen</small>
+                        <% } %>
+                    </div>
+                <% } else { %>
+                    <% answers.forEach(answer => { %>
+                        <% if (question.accepted_answer_id === answer.answer_id) { %>
+
+                            
+    <!-- <div class="answer-item mb-4 pb-4 accepted-answer" style="border-left: 4px solid #198754 !important; padding-left: 1rem;">
+<% } else { %>
+    <div class="answer-item mb-4 pb-4">
+<% } %> -->
+                        <div class="answer-item mb-4 pb-4 <%= question.accepted_answer_id === answer.answer_id ? 'accepted-answer' : '' %>">
+                            
+                            <!-- Accepted Badge -->
+                            <% if (question.accepted_answer_id === answer.answer_id) { %>
+                                <div class="d-flex align-items-center mb-2">
+                                    <span class="badge bg-success me-2">
+                                        <i class="bi bi-check-circle"></i> Jawaban Terbaik
+                                    </span>
+                                </div>
+                            <% } %>
+
+                            <!-- Answer Content -->
+                            <div class="answer-content mb-3" style="white-space: pre-line;">
+    <%= answer.body %>
+</div>
+
+                            <!-- Answer Meta -->
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center">
+                                    <div class="me-3">
+                                        <small class="text-muted">
+                                            <i class="bi bi-person"></i>
+                                            <%= answer.nama_lengkap %>
+                                            <% if (answer.role === 'lecturer') { %>
+                                                <span class="badge bg-warning ms-1">
+                                                    <i class="bi bi-patch-check"></i> Dosen
+                                                </span>
+                                            <% } %>
+                                        </small>
+                                    </div>
+                                    <div>
+                                        <small class="text-muted">
+                                            <i class="bi bi-clock"></i>
+                                            <%= new Date(answer.created_at).toLocaleDateString('id-ID', { 
+                                                day: 'numeric',
+                                                month: 'short',
+                                                year: 'numeric',
+                                                hour: '2-digit',
+                                                minute: '2-digit'
+                                            }) %>
+                                        </small>
+                                    </div>
+                                </div>
+
+                                <!-- Accept Answer Button -->
+                                <% if (user && user.user_id === question.user_id && !question.accepted_answer_id) { %>
+                                    <form action="/answers/accept" method="POST" class="d-inline">
+                                        <input type="hidden" name="question_id" value="<%= question.question_id %>">
+                                        <input type="hidden" name="answer_id" value="<%= answer.answer_id %>">
+                                        <button type="submit" class="btn btn-success btn-sm">
+                                            <i class="bi bi-check-circle"></i> Terima Jawaban
+                                        </button>
+                                    </form>
+                                <% } %>
+                            </div>
+                        </div>
+                    <% }) %>
+                <% } %>
+            </div>
+        </div>
+
+        <!-- Add Answer Form (Only for Lecturers) -->
+        <% if (user && user.role === 'lecturer') { %>
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="bi bi-pencil-square"></i> Berikan Jawaban
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form action="/answers/create" method="POST">
+                        <input type="hidden" name="question_id" value="<%= question.question_id %>">
+                        <div class="mb-3">
+                            <label for="answerBody" class="form-label">Jawaban Anda</label>
+                            <textarea class="form-control" id="answerBody" name="body" rows="5" 
+                                      placeholder="Tuliskan jawaban yang jelas dan membantu..." required></textarea>
+                            <div class="form-text">
+                                Sebagai dosen, jawaban Anda akan ditandai dengan badge verifikasi
+                            </div>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-send"></i> Kirim Jawaban
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        <% } else if (user && user.role === 'student') { %>
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i>
+                <strong>Hanya dosen yang dapat memberikan jawaban.</strong> 
+                Jika Anda ingin berdiskusi, gunakan fitur komentar di bawah.
+            </div>
+        <% } else { %>
+            <div class="alert alert-warning">
+                <i class="bi bi-exclamation-triangle"></i>
+                <a href="/login" class="alert-link">Login</a> untuk melihat jawaban dosen dan berpartisipasi dalam diskusi.
+            </div>
+        <% } %>
+
+        <!-- Comments Section -->
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-chat"></i> 
+                    Komentar & Diskusi
+                    <span class="badge bg-secondary"><%= comments.length %></span>
+                </h5>
+            </div>
+            <div class="card-body">
+                <!-- Comments List -->
+                <% if (comments.length === 0) { %>
+                    <div class="text-center py-3 text-muted">
+                        <i class="bi bi-chat"></i>
+                        <p class="mt-2 mb-0">Belum ada komentar</p>
+                        <small>Jadilah yang pertama berkomentar!</small>
+                    </div>
+                <% } else { %>
+                    <% comments.forEach(comment => { %>
+                        <div class="comment-item mb-3 pb-3 border-bottom">
+                            <div class="comment-content mb-2" style="white-space: pre-line;">
+    <%= comment.body %>
+</div>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <small class="text-muted">
+                                    <i class="bi bi-person"></i>
+                                    <%= comment.nama_lengkap %>
+                                    <% if (comment.role === 'lecturer') { %>
+                                        <span class="badge bg-warning ms-1">Dosen</span>
+                                    <% } else { %>
+                                        <span class="badge bg-secondary ms-1">Mahasiswa</span>
+                                    <% } %>
+                                </small>
+                                <small class="text-muted">
+                                    <i class="bi bi-clock"></i>
+                                    <%= new Date(comment.created_at).toLocaleDateString('id-ID', { 
+                                        day: 'numeric',
+                                        month: 'short',
+                                        hour: '2-digit',
+                                        minute: '2-digit'
+                                    }) %>
+                                </small>
+                            </div>
+                        </div>
+                    <% }) %>
+                <% } %>
+
+                <!-- Add Comment Form (For All Authenticated Users) -->
+                <% if (user) { %>
+                    <div class="mt-4">
+                        <form action="/comments/create" method="POST">
+                            <input type="hidden" name="question_id" value="<%= question.question_id %>">
+                            <div class="mb-3">
+                                <label for="commentBody" class="form-label">Tambah Komentar</label>
+                                <textarea class="form-control" id="commentBody" name="body" rows="3" 
+                                          placeholder="Tuliskan komentar atau pertanyaan lanjutan..." required></textarea>
+                                <div class="form-text">
+                                    Komentar dapat digunakan untuk diskusi, klarifikasi, atau pertanyaan tambahan
+                                </div>
+                            </div>
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-outline-primary">
+                                    <i class="bi bi-chat"></i> Kirim Komentar
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                <% } else { %>
+                    <div class="alert alert-info mt-3">
+                        <a href="/login" class="alert-link">Login</a> untuk menambahkan komentar.
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="col-lg-4">
+        <!-- Question Stats -->
+        <div class="card mb-4">
+            <div class="card-header bg-light">
+                <h6 class="card-title mb-0">Statistik Pertanyaan</h6>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-4">
+                        <div class="h5 mb-0"><%= answers.length %></div>
+                        <small class="text-muted">Jawaban</small>
+                    </div>
+                    <div class="col-4">
+                        <div class="h5 mb-0"><%= comments.length %></div>
+                        <small class="text-muted">Komentar</small>
+                    </div>
+                    <div class="col-4">
+                        <div class="h5 mb-0"><%= question.tags ? question.tags.length : 0 %></div>
+                        <small class="text-muted">Tags</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Actions -->
+        <div class="card mb-4">
+            <div class="card-header bg-light">
+                <h6 class="card-title mb-0">Aksi</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="/questions" class="btn btn-outline-primary">
+                        <i class="bi bi-arrow-left"></i> Kembali ke Daftar
+                    </a>
+                    <% if (user && user.user_id === question.user_id) { %>
+                        <button class="btn btn-outline-warning">
+                            <i class="bi bi-pencil"></i> Edit Pertanyaan
+                        </button>
+                    <% } %>
+                    <a href="/questions/create" class="btn btn-primary">
+                        <i class="bi bi-plus-circle"></i> Ajukan Pertanyaan
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Author Info -->
+        <div class="card">
+            <div class="card-header bg-light">
+                <h6 class="card-title mb-0">Penanya</h6>
+            </div>
+            <div class="card-body text-center">
+                <div class="bg-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
+                     style="width: 60px; height: 60px;">
+                    <i class="bi bi-person-fill text-white"></i>
+                </div>
+                <h6 class="mb-1"><%= question.nama_lengkap %></h6>
+                <p class="text-muted small mb-2">
+                    <% if (question.role === 'lecturer') { %>
+                        <span class="badge bg-warning">Dosen</span>
+                    <% } else { %>
+                        <span class="badge bg-secondary">Mahasiswa</span>
+                    <% } %>
+                </p>
+                <small class="text-muted">
+                    Bergabung: <%= new Date(question.created_at).getFullYear() %>
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

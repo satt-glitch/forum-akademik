@@ -1,0 +1,109 @@
+<%- include('../partials/header', { title: 'Ajukan Pertanyaan', user: user }) %>
+
+<div class="row justify-content-center">
+    <div class="col-md-10 col-lg-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4 class="card-title mb-0">
+                    <i class="bi bi-plus-circle"></i> Ajukan Pertanyaan Baru
+                </h4>
+            </div>
+            <div class="card-body p-4">
+                <% if (errors.length > 0) { %>
+                    <div class="alert alert-danger">
+                        <ul class="mb-0">
+                            <% errors.forEach(error => { %>
+                                <li><%= error.msg %></li>
+                            <% }) %>
+                        </ul>
+                    </div>
+                <% } %>
+
+                <form method="POST" novalidate>
+                    <div class="mb-4">
+                        <label for="title" class="form-label fw-bold">Judul Pertanyaan</label>
+                        <input type="text" 
+                               class="form-control form-control-lg <%= errors.find(e => e.path === 'title') ? 'is-invalid' : '' %>" 
+                               id="title" 
+                               name="title" 
+                               value="<%= oldInput.title || '' %>" 
+                               placeholder="Contoh: Bagaimana cara menghitung integral tentu?"
+                               required>
+                        <div class="invalid-feedback">
+                            <%= errors.find(e => e.path === 'title') ? errors.find(e => e.path === 'title').msg : '' %>
+                        </div>
+                        <div class="form-text">Buat judul yang spesifik dan jelas tentang masalah Anda</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="body" class="form-label fw-bold">Isi Pertanyaan</label>
+                        <textarea class="form-control <%= errors.find(e => e.path === 'body') ? 'is-invalid' : '' %>" 
+                                  id="body" 
+                                  name="body" 
+                                  rows="8" 
+                                  placeholder="Jelaskan pertanyaan Anda secara detail. Sertakan informasi yang relevan seperti:
+- Konteks masalah
+- Yang sudah dicoba
+- Kendala yang dihadapi
+- Harapan hasil"
+                                  required><%= oldInput.body || '' %></textarea>
+                        <div class="invalid-feedback">
+                            <%= errors.find(e => e.path === 'body') ? errors.find(e => e.path === 'body').msg : '' %>
+                        </div>
+                        <div class="form-text">Jelaskan dengan detail agar mudah dipahami oleh yang lain</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="tags" class="form-label fw-bold">Tags</label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-tags"></i>
+                            </span>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="tags" 
+                                   name="tags" 
+                                   value="<%= typeof oldInput.tags !== 'undefined' ? oldInput.tags : '' %>"
+                                   placeholder="kalkulus, matematika, integral (pisahkan dengan koma)">
+                        </div>
+                        <div class="form-text">
+                            Tambahkan tags untuk mengkategorikan pertanyaan. Pisahkan dengan koma.
+                            <% if (tags && tags.length > 0) { %>
+                                <br><strong>Tags populer:</strong> 
+                                <% tags.slice(0, 8).forEach(tag => { %>
+                                    <span class="badge bg-secondary me-1"><%= tag.tag_name %></span>
+                                <% }) %>
+                            <% } %>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="/" class="btn btn-outline-secondary me-md-2">
+                            <i class="bi bi-x-circle"></i> Batal
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-send"></i> Ajukan Pertanyaan
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-body">
+                <h6 class="card-title">
+                    <i class="bi bi-lightbulb"></i> Tips Bertanya yang Baik:
+                </h6>
+                <ul class="small text-muted mb-0">
+                    <li>Gunakan bahasa yang sopan dan jelas</li>
+                    <li>Sertakan konteks yang relevan dengan mata kuliah</li>
+                    <li>Berikan informasi tentang apa yang sudah Anda coba</li>
+                    <li>Pilih tags yang sesuai untuk memudahkan pencarian</li>
+                    <li>Format pertanyaan dengan rapi menggunakan paragraf</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

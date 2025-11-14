@@ -1,0 +1,84 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <div class="container">
+        <a class="navbar-brand" href="/">
+            <i class="bi bi-chat-dots"></i> Forum Akademik
+        </a>
+        
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link <%= typeof currentPage !== 'undefined' && currentPage === 'home' ? 'active' : '' %>" href="/">
+                        <i class="bi bi-house"></i> Beranda
+                    </a>
+                </li>
+                <% if (user) { %>
+                <li class="nav-item">
+                    <a class="nav-link" href="/questions/create">
+                        <i class="bi bi-plus-circle"></i> Ajukan Pertanyaan
+                    </a>
+                </li>
+                <% } %>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle <%= typeof currentPage !== 'undefined' && currentPage === 'tags' ? 'active' : '' %>" 
+                       href="#" id="tagsDropdown" role="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-tags"></i> Tags
+                    </a>
+                    <ul class="dropdown-menu" id="tagsDropdownMenu">
+                        <!-- Tags will be loaded via JavaScript -->
+                        <li><a class="dropdown-item text-center" href="#">
+                            <div class="spinner-border spinner-border-sm" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                        </a></li>
+                    </ul>
+                </li>
+            </ul>
+            
+            <ul class="navbar-nav">
+                <% if (user) { %>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="profileDropdown" role="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-person-circle"></i> 
+                        <%= user.nama_lengkap %>
+                        <% if (user.role === 'lecturer') { %>
+                            <span class="badge bg-warning">Dosen</span>
+                        <% } else { %>
+                            <span class="badge bg-secondary">Mahasiswa</span>
+                        <% } %>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li>
+                            <a class="dropdown-item" href="/profile">
+                                <i class="bi bi-person"></i> Profil Saya
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form action="/logout" method="POST" class="d-inline">
+                                <button type="submit" class="dropdown-item">
+                                    <i class="bi bi-box-arrow-right"></i> Logout
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </li>
+                <% } else { %>
+                <li class="nav-item">
+                    <a class="nav-link" href="/login">
+                        <i class="bi bi-box-arrow-in-right"></i> Login
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="/register">
+                        <i class="bi bi-person-plus"></i> Register
+                    </a>
+                </li>
+                <% } %>
+            </ul>
+        </div>
+    </div>
+</nav>

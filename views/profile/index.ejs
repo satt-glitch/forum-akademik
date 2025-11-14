@@ -1,0 +1,85 @@
+<%- include('../partials/header', { title: 'Profil Saya', user: user }) %>
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow">
+            <div class="card-header bg-info text-white">
+                <h4 class="card-title mb-0">
+                    <i class="bi bi-person-circle"></i> Profil Saya
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 text-center mb-4">
+                        <div class="bg-primary rounded-circle d-inline-flex align-items-center justify-content-center" 
+                             style="width: 100px; height: 100px;">
+                            <i class="bi bi-person-fill text-white" style="font-size: 3rem;"></i>
+                        </div>
+                    </div>
+                    <div class="col-md-8">
+                        <table class="table table-borderless">
+                            <tr>
+                                <th width="120">Nama Lengkap</th>
+                                <td><%= user.nama_lengkap %></td>
+                            </tr>
+                            <tr>
+                                <th>Username</th>
+                                <td>@<%= user.username %></td>
+                            </tr>
+                            <tr>
+                                <th>Email</th>
+                                <td><%= user.email %></td>
+                            </tr>
+                            <tr>
+                                <th>Role</th>
+                                <td>
+                                    <% if (user.role === 'lecturer') { %>
+                                        <span class="badge bg-warning text-dark">
+                                            <i class="bi bi-patch-check"></i> Dosen
+                                        </span>
+                                        <small class="text-muted ms-2">(Dapat memberikan jawaban)</small>
+                                    <% } else { %>
+                                        <span class="badge bg-secondary">
+                                            <i class="bi bi-person"></i> Mahasiswa
+                                        </span>
+                                        <small class="text-muted ms-2">(Dapat bertanya dan berkomentar)</small>
+                                    <% } %>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Bergabung</th>
+                                <td>
+                                    <%- typeof user.created_at !== 'undefined' ? 
+                                        new Date(user.created_at).toLocaleDateString('id-ID', {
+                                            weekday: 'long',
+                                            year: 'numeric',
+                                            month: 'long',
+                                            day: 'numeric'
+                                        }) : 'Tidak tersedia' %>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="mt-4 p-3 bg-light rounded">
+                    <h6 class="mb-3">Hak Akses:</h6>
+                    <ul class="list-unstyled">
+                        <% if (user.role === 'lecturer') { %>
+                            <li><i class="bi bi-check-circle-fill text-success me-2"></i>Dapat membuat jawaban</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2"></i>Dapat membuat pertanyaan</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2"></i>Dapat berkomentar</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2"></i>Badge "Dosen" terverifikasi</li>
+                        <% } else { %>
+                            <li><i class="bi bi-check-circle-fill text-success me-2"></i>Dapat membuat pertanyaan</li>
+                            <li><i class="bi bi-check-circle-fill text-success me-2"></i>Dapat berkomentar</li>
+                            <li><i class="bi bi-x-circle-fill text-secondary me-2"></i>Tidak dapat membuat jawaban</li>
+                        <% } %>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

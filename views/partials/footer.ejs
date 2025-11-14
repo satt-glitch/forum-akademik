@@ -1,0 +1,64 @@
+    </main>
+
+    <footer class="bg-dark text-light py-4 mt-5">
+        <div class="container text-center">
+            <p>&copy; 2025 Forum Akademik. by fanny eko w and kalis satria <br> kopirek wak.</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JavaScript - CSP Safe 0.1 -->
+    <script>
+        // Load tags for dropdown - CSP Safe Version
+        document.addEventListener('DOMContentLoaded', function() {
+            fetch('/api/tags')
+                .then(function(response) {
+                    return response.json();
+                })
+                .then(function(tags) {
+                    const tagsDropdown = document.getElementById('tagsDropdownMenu');
+                    
+                    // Clear loading spinner
+                    tagsDropdown.innerHTML = '';
+                    
+                    if (!tags || tags.length === 0) {
+                        const noTagsItem = document.createElement('li');
+                        noTagsItem.innerHTML = '<a class="dropdown-item" href="#">Belum ada tags</a>';
+                        tagsDropdown.appendChild(noTagsItem);
+                        return;
+                    }
+                    
+                    // Create tag items safely without template literals
+                    tags.forEach(function(tag) {
+                        const listItem = document.createElement('li');
+                        
+                        const link = document.createElement('a');
+                        link.className = 'dropdown-item d-flex justify-content-between align-items-center';
+                        link.href = '/questions/tag/' + encodeURIComponent(tag.tag_name);
+                        
+                        // Tag name text
+                        const tagNameText = document.createTextNode(tag.tag_name);
+                        
+                        // Badge for question count
+                        const badge = document.createElement('span');
+                        badge.className = 'badge bg-primary rounded-pill';
+                        badge.textContent = tag.question_count || 0;
+                        
+                        // Append elements
+                        link.appendChild(tagNameText);
+                        link.appendChild(badge);
+                        listItem.appendChild(link);
+                        tagsDropdown.appendChild(listItem);
+                    });
+                })
+                .catch(function(error) {
+                    console.error('Error loading tags:', error);
+                    const tagsDropdown = document.getElementById('tagsDropdownMenu');
+                    tagsDropdown.innerHTML = '<li><a class="dropdown-item text-danger" href="#">Error loading tags</a></li>';
+                });
+        });
+    </script>
+</body>
+</html>
